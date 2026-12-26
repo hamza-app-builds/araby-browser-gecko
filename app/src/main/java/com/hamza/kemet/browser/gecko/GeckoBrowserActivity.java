@@ -601,6 +601,17 @@ public final class GeckoBrowserActivity extends Activity {
 
     /* ==================== GECKOSESSION TAB ENGINE ==================== */
     private GeckoTab createNewTab(boolean incognito, String initialUrl) {
+        GeckoTab tab = createTabInternal(incognito, true);
+        if (initialUrl != null && !initialUrl.isEmpty()) loadUrlInCurrentTab(initialUrl);
+        return tab;
+    }
+
+    /**
+     * Creates a configured GeckoTab.
+     * CRITICAL GeckoView rule: when called from NavigationDelegate.onNewSession(), `openNow` MUST be false!
+     * GeckoView opens the returned session internally; calling session.open() beforehand throws IllegalStateException!
+     */
+    private GeckoTab createTabInternal(boolean incognito, boolean openNow) {
         GeckoSessionSettings settings = new GeckoSessionSettings.Builder()
                 .usePrivateMode(incognito)
                 .useTrackingProtection(prefs.strictTrackingProtection)
@@ -610,6 +621,7 @@ public final class GeckoBrowserActivity extends Activity {
 
         GeckoSession session = new GeckoSession(settings);
         final GeckoTab tab = new GeckoTab(session, incognito);
+        if (!openNow) tab.showingHome = false;
 
         session.setNavigationDelegate(new GeckoSession.NavigationDelegate() {
             @Override
@@ -633,20 +645,33 @@ public final class GeckoBrowserActivity extends Activity {
 
             @Override
             public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession s, LoadRequest req) {
-                if (req != null && req.uri != null && prefs.adBlockEnabled && GeckoPacketUtil.isAdDomain(extractHost(req.uri))) {
-                    prefs.adsBlockedCount++;
-                    return GeckoResult.fromValue(AllowOrDeny.DENY);
-                }
+                try {
+                    if (req != null && req.uri != null && prefs.adBlockEnabled && GeckoPacketUtil.isAdDomain(extractHost(req.uri))) {
+                        prefs.adsBlockedCount++;
+                        return GeckoResult.fromValue(AllowOrDeny.DENY);
+                    }
+                } catch (Throwable ignored) {}
                 return GeckoResult.fromValue(AllowOrDeny.ALLOW);
             }
 
             @Override
             public GeckoResult<GeckoSession> onNewSession(GeckoSession s, String uri) {
-                if (prefs.popupBlockEnabled && uri != null && GeckoPacketUtil.isAdDomain(extractHost(uri))) {
+                try {
+                    if (prefs.popupBlockEnabled && uri != null && GeckoPacketUtil.isAdDomain(extractHost(uri))) {
+                        prefs.adsBlockedCount++;
+                        return GeckoResult.fromValue(null);
+                    }
+                    // MUST return an UNOPENED GeckoSession — GeckoView opens it internally!
+                    GeckoTab nt = createTabInternal(tab.incognito, false);
+                    if (uri != null && !uri.isEmpty()) nt.url = uri;
+                    final int newIdx = tabs.indexOf(nt);
+                    runOnUiThread(() -> geckoView.postDelayed(() -> {
+                        if (newIdx >= 0 && newIdx < tabs.size()) switchToTab(newIdx);
+                    }, 80));
+                    return GeckoResult.fromValue(nt.session);
+                } catch (Throwable t) {
                     return GeckoResult.fromValue(null);
                 }
-                GeckoTab nt = createNewTab(tab.incognito, null);
-                return GeckoResult.fromValue(nt.session);
             }
         });
 
@@ -671,21 +696,64 @@ public final class GeckoBrowserActivity extends Activity {
                     bottomNav.setVisibility(fullScreen ? View.GONE : View.VISIBLE);
                 });
             }
+            @Override public void onCrash(GeckoSession s) {
+                runOnUiThread(() -> {
+                    try {
+                        if (!s.isOpen()) s.open(sRuntime);
+                        if (tab.url != null && tab.url.startsWith("http")) s.loadUri(tab.url);
+                    } catch (Throwable ignored) {}
+                });
+            }
+            @Override public void onKill(GeckoSession s) {
+                onCrash(s);
+            }
             @Override public void onExternalResponse(GeckoSession s, WebResponse resp) {
-                if (resp != null && resp.uri != null) {
-                    String cd = resp.headers != null ? resp.headers.get("content-disposition") : null;
-                    String ct = resp.headers != null ? resp.headers.get("content-type") : "application/octet-stream";
-                    String fname = URLUtil.guessFileName(resp.uri, cd, ct);
-                    runOnUiThread(() -> openDirectDownloadPrompt(resp.uri, "", fname, ct, -1L));
-                }
+                if (resp == null || resp.uri == null || resp.uri.isEmpty()) return;
+                try {
+                    String cd = getHeaderIgnoreCase(resp.headers, "content-disposition");
+                    String ct = getHeaderIgnoreCase(resp.headers, "content-type");
+                    if (ct == null || ct.isEmpty()) ct = "application/octet-stream";
+                    if (ct.contains(";")) ct = ct.substring(0, ct.indexOf(';')).trim();
+                    long len = -1L;
+                    String cl = getHeaderIgnoreCase(resp.headers, "content-length");
+                    if (cl != null) { try { len = Long.parseLong(cl.trim()); } catch (Exception ignored) {} }
+                    final String fname = safeGuessFileName(resp.uri, cd, ct);
+                    final String dlUrl = resp.uri;
+                    final String mime = ct;
+                    final long size = len;
+                    final String ref = (tab.url != null && tab.url.startsWith("http")) ? tab.url : "";
+                    // Close Gecko response body cleanly on background thread so network stream never leaks!
+                    if (resp.body != null) {
+                        final java.io.InputStream bodyStream = resp.body;
+                        bgExec.execute(() -> { try { bodyStream.close(); } catch (Throwable ignored) {} });
+                    }
+                    runOnUiThread(() -> openDirectDownloadPrompt(dlUrl, "", fname, mime, size, ref));
+                } catch (Throwable ignored) {}
             }
         });
 
-        session.open(sRuntime);
         tabs.add(tab);
-        switchToTab(tabs.size() - 1);
-        if (initialUrl != null && !initialUrl.isEmpty()) loadUrlInCurrentTab(initialUrl);
+        if (openNow) {
+            session.open(sRuntime);
+            switchToTab(tabs.size() - 1);
+        }
         return tab;
+    }
+
+    private static String getHeaderIgnoreCase(Map<String, String> headers, String name) {
+        if (headers == null || name == null) return null;
+        for (Map.Entry<String, String> e : headers.entrySet()) {
+            if (e.getKey() != null && e.getKey().equalsIgnoreCase(name)) return e.getValue();
+        }
+        return null;
+    }
+
+    private static String safeGuessFileName(String url, String cd, String mime) {
+        try {
+            String n = URLUtil.guessFileName(url, cd, mime);
+            if (n != null && !n.trim().isEmpty()) return n;
+        } catch (Throwable ignored) {}
+        return "video_" + System.currentTimeMillis() + ".mp4";
     }
 
     private String extractHost(String uri) {
@@ -699,9 +767,14 @@ public final class GeckoBrowserActivity extends Activity {
         if (idx < 0 || idx >= tabs.size()) return;
         currentTabIdx = idx;
         GeckoTab t = tabs.get(idx);
-        geckoView.releaseSession();
-        geckoView.setSession(t.session);
-        sRuntime.getWebExtensionController().setTabActive(t.session, true);
+        try {
+            if (!t.session.isOpen()) t.session.open(sRuntime);
+            if (geckoView.getSession() != t.session) {
+                geckoView.releaseSession();
+                geckoView.setSession(t.session);
+            }
+            sRuntime.getWebExtensionController().setTabActive(t.session, true);
+        } catch (Throwable ignored) {}
         if (t.showingHome) {
             urlInput.setText("");
             lockIcon.setText(t.incognito ? "🕵️" : "🦊");
@@ -717,7 +790,10 @@ public final class GeckoBrowserActivity extends Activity {
     private void closeTabAt(int idx) {
         if (idx < 0 || idx >= tabs.size()) return;
         GeckoTab rem = tabs.remove(idx);
-        try { rem.session.close(); } catch (Exception ignored) {}
+        try {
+            if (geckoView.getSession() == rem.session) geckoView.releaseSession();
+            rem.session.close();
+        } catch (Exception ignored) {}
         if (tabs.isEmpty()) createNewTab(false, null);
         else switchToTab(Math.min(idx, tabs.size() - 1));
         updateChromeButtons();
@@ -732,7 +808,10 @@ public final class GeckoBrowserActivity extends Activity {
         t.url = url;
         urlInput.setText(url);
         hidePanel();
-        t.session.loadUri(url);
+        try {
+            if (!t.session.isOpen()) t.session.open(sRuntime);
+            t.session.loadUri(url);
+        } catch (Throwable ignored) {}
         updateChromeButtons();
     }
 
@@ -775,10 +854,11 @@ public final class GeckoBrowserActivity extends Activity {
         });
     }
 
-    private void openDirectDownloadPrompt(String url, String audioUrl, String fileName, String mime, long size) {
+    private void openDirectDownloadPrompt(String url, String audioUrl, String fileName, String mime, long size, String referer) {
         try {
             JSONObject j = new JSONObject();
-            j.put("url", url); j.put("audioUrl", audioUrl); j.put("fileName", fileName); j.put("mime", mime); j.put("size", size);
+            j.put("url", url); j.put("audioUrl", audioUrl); j.put("fileName", fileName);
+            j.put("mime", mime); j.put("size", size); j.put("referer", referer != null ? referer : "");
             openPanelSection("snaptube");
             panelWebView.evaluateJavascript("window.__openDirectDownloadPrompt && window.__openDirectDownloadPrompt(" + j.toString() + ")", null);
         } catch (Exception ignored) {}
@@ -1205,7 +1285,9 @@ public final class GeckoBrowserActivity extends Activity {
         }
         @JavascriptInterface public String startIdmDownload(String url, String audioUrl, String fileName, String mime, String target, String quality, int threads) {
             String realT = "custom".equals(target) ? prefs.customSubfolder : target;
-            IdmDownloadManager.DownloadTask t = idm.enqueue(url, audioUrl, fileName, mime, realT, quality, threads > 0 ? threads : prefs.idmThreads);
+            GeckoTab cur = getCurrentTab();
+            String ref = (cur != null && cur.url != null && cur.url.startsWith("http")) ? cur.url : "";
+            IdmDownloadManager.DownloadTask t = idm.enqueue(url, audioUrl, fileName, mime, realT, quality, threads > 0 ? threads : prefs.idmThreads, ref);
             runOnUiThread(() -> Toast.makeText(GeckoBrowserActivity.this,
                     "vault".equals(realT) ? "🔒 بدأ التحميل إلى المجلد الآمن المخفي!" : "⬇️ بدأ التحميل المقسّم IDM (" + t.threads + " أجزاء)!", Toast.LENGTH_SHORT).show());
             return t.id;

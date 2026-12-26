@@ -61,6 +61,7 @@ public final class IdmDownloadManager {
         public final String mimeType;
         public final String saveTarget; // "downloads" | "vault" | custom subfolder name
         public final String qualityLabel;
+        public final String referer;
         public final int threads;
         public final long createdAt;
 
@@ -81,7 +82,7 @@ public final class IdmDownloadManager {
         volatile long[] segOffsets;
         File workFile;
 
-        DownloadTask(String url, String audioUrl, String fileName, String mime, String saveTarget, String quality, int threads) {
+        DownloadTask(String url, String audioUrl, String fileName, String mime, String saveTarget, String quality, int threads, String referer) {
             this.id = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
             this.url = url;
             this.audioUrl = audioUrl != null ? audioUrl : "";
@@ -89,6 +90,7 @@ public final class IdmDownloadManager {
             this.mimeType = mime != null && !mime.isEmpty() ? mime : PrivateVaultManager.guessMime(this.fileName);
             this.saveTarget = saveTarget != null && !saveTarget.isEmpty() ? saveTarget : "downloads";
             this.qualityLabel = quality != null ? quality : "";
+            this.referer = referer != null ? referer : "";
             this.threads = Math.max(1, Math.min(16, threads));
             this.createdAt = System.currentTimeMillis();
         }
@@ -130,7 +132,8 @@ public final class IdmDownloadManager {
 
     private IdmDownloadManager(Context ctx) {
         this.ctx = ctx.getApplicationContext();
-        this.stagingDir = new File(this.ctx.getFilesDir(), "idm_staging");
+        File ext = this.ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        this.stagingDir = new File(ext != null ? ext : this.ctx.getFilesDir(), "idm_staging");
         if (!stagingDir.exists()) stagingDir.mkdirs();
     }
 
@@ -144,10 +147,14 @@ public final class IdmDownloadManager {
     }
 
     public void setListener(Listener l) { this.listener = l; }
-    private void notifyChange() { Listener l = this.listener; if (l != null) l.onDownloadsChanged(); }
+    private void notifyChange() { Listener l = this.listener; if (l != null) try { l.onDownloadsChanged(); } catch (Throwable ignored) {} }
 
     public DownloadTask enqueue(String url, String audioUrl, String fileName, String mime, String saveTarget, String quality, int threads) {
-        DownloadTask t = new DownloadTask(url, audioUrl, fileName, mime, saveTarget, quality, threads);
+        return enqueue(url, audioUrl, fileName, mime, saveTarget, quality, threads, "");
+    }
+
+    public DownloadTask enqueue(String url, String audioUrl, String fileName, String mime, String saveTarget, String quality, int threads, String referer) {
+        DownloadTask t = new DownloadTask(url, audioUrl, fileName, mime, saveTarget, quality, threads, referer);
         t.workFile = new File(stagingDir, t.id + ".part");
         tasks.put(t.id, t);
         taskOrder.add(0, t.id);
@@ -284,8 +291,8 @@ public final class IdmDownloadManager {
     private void probeRemote(DownloadTask t) {
         HttpURLConnection conn = null;
         try {
-            conn = openConn(t.url);
-            conn.setRequestMethod("HEAD");
+            conn = openConn(t.url, t.referer);
+            conn.setRequestMethod("GET");
             conn.setRequestProperty("Range", "bytes=0-0");
             int code = conn.getResponseCode();
             long len = conn.getContentLengthLong();
@@ -310,6 +317,11 @@ public final class IdmDownloadManager {
     private void downloadSegmented(DownloadTask t) throws Exception {
         int n = t.threads;
         if (t.segStarts == null) {
+            // Verify free disk space before pre-allocating a large movie file!
+            long usable = stagingDir.getUsableSpace();
+            if (usable > 0 && t.totalBytes > usable - (32L * 1024L * 1024L)) {
+                throw new Exception("المساحة الفارغة على الجهاز غير كافية لحجم الفيلم!");
+            }
             t.segStarts = new long[n];
             t.segEnds = new long[n];
             t.segOffsets = new long[n];
@@ -349,7 +361,7 @@ public final class IdmDownloadManager {
                     long pos = t.segOffsets[seg];
                     long end = t.segEnds[seg];
                     if (pos > end) return;
-                    HttpURLConnection conn = openConn(t.url);
+                    HttpURLConnection conn = openConn(t.url, t.referer);
                     conn.setRequestProperty("Range", "bytes=" + pos + "-" + end);
                     int code = conn.getResponseCode();
                     if (code != 206 && code != 200) throw new Exception("HTTP " + code);
@@ -388,7 +400,7 @@ public final class IdmDownloadManager {
     private void downloadSingleStream(DownloadTask t) throws Exception {
         t.activeSegments = 1;
         long existing = t.workFile.exists() ? t.workFile.length() : 0L;
-        HttpURLConnection conn = openConn(t.url);
+        HttpURLConnection conn = openConn(t.url, t.referer);
         if (existing > 0 && t.supportsRange) {
             conn.setRequestProperty("Range", "bytes=" + existing + "-");
         } else {
@@ -532,11 +544,19 @@ public final class IdmDownloadManager {
     }
 
     private HttpURLConnection openConn(String rawUrl) throws Exception {
+        return openConn(rawUrl, "");
+    }
+
+    private HttpURLConnection openConn(String rawUrl, String referer) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(rawUrl).openConnection();
-        conn.setConnectTimeout(12_000);
-        conn.setReadTimeout(20_000);
+        conn.setConnectTimeout(15_000);
+        conn.setReadTimeout(25_000);
         conn.setInstanceFollowRedirects(true);
-        conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36");
+        conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android 14; Mobile; rv:144.0) Gecko/144.0 Firefox/144.0");
+        conn.setRequestProperty("Accept", "*/*");
+        if (referer != null && referer.startsWith("http")) {
+            conn.setRequestProperty("Referer", referer);
+        }
         return conn;
     }
 

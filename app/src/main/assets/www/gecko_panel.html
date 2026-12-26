@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3araby Gecko Pro</title>
+  <style>
+    :root {
+      --bg:#f4f7fc; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --primary:#2563eb; --primary-soft:#eff6ff; --green:#059669; --red:#dc2626; --amber:#d97706;
+    }
+    body.th-royal_dark { --bg:#070d19; --card:#0f172a; --text:#f8fafc; --muted:#94a3b8; --border:#1e293b; --primary:#3b82f6; --primary-soft:#172554; }
+    body.th-amoled_black { --bg:#000000; --card:#0e0e0e; --text:#ffffff; --muted:#9ca3af; --border:#222; --primary:#0ea5e9; --primary-soft:#082f49; }
+    body.th-emerald_light { --bg:#eef7f3; --card:#ffffff; --text:#064e3b; --muted:#4b6b61; --border:#cce6dc; --primary:#059669; --primary-soft:#ecfdf5; }
+    body.th-violet_dark { --bg:#120b2b; --card:#1f1347; --text:#f5f3ff; --muted:#c4b5fd; --border:#3b2778; --primary:#8b5cf6; --primary-soft:#2e1065; }
+    body.th-opera_crimson { --bg:#16080f; --card:#26101b; --text:#fff1f2; --muted:#fda4af; --border:#4c1d31; --primary:#e11d48; --primary-soft:#4c0519; }
+    body.th-brave_orange { --bg:#17100d; --card:#261a14; --text:#fff7ed; --muted:#fdba74; --border:#4a3022; --primary:#ea580c; --primary-soft:#431407; }
+    body.th-paper_sepia { --bg:#f5eedc; --card:#fbf7ec; --text:#292524; --muted:#78716c; --border:#e2d5bc; --primary:#b45309; --primary-soft:#fef3c7; }
+
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    html, body { width:100%; max-width:100%; overflow-x:hidden; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; }
+    body { padding:10px 10px 26px; }
+    .hidden { display:none !important; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:12px; margin-bottom:10px; box-shadow:0 2px 10px rgba(0,0,0,.04); }
+    .hd { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+    .hd h2 { font-size:.94rem; font-weight:900; }
+    .row { display:flex; gap:7px; align-items:center; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+    .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .btn { border:none; border-radius:11px; padding:9px 11px; font-weight:800; font-size:.77rem; cursor:pointer; background:var(--primary); color:#fff; }
+    .btn.sec { background:var(--primary-soft); color:var(--primary); border:1px solid var(--border); }
+    .btn.red { background:var(--red); color:#fff; }
+    .btn.grn { background:var(--green); color:#fff; }
+    .btn.out { background:transparent; color:var(--text); border:1px solid var(--border); }
+    .inp, select { width:100%; padding:9px 11px; border-radius:11px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:.83rem; font-weight:700; outline:none; }
+    .pill-nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:8px; }
+    .pnav { border:1px solid var(--border); background:var(--card); color:var(--text); padding:7px 11px; border-radius:999px; font-weight:800; font-size:.74rem; white-space:nowrap; cursor:pointer; }
+    .pnav.act { background:var(--primary); color:#fff; border-color:var(--primary); }
+
+    .hero { background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; border:none; }
+    .dial-btn { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:10px 4px; text-align:center; cursor:pointer; }
+    .dial-ic { font-size:1.4rem; }
+    .dial-lb { font-size:.69rem; font-weight:800; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .kpi-row { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; }
+    .kpi { background:rgba(255,255,255,.15); border-radius:10px; padding:7px; text-align:center; }
+    .kpi b { display:block; font-size:.95rem; }
+    .kpi span { font-size:.64rem; opacity:.92; }
+
+    .trow { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+    .trow:last-child { border-bottom:none; }
+    .tt { font-weight:800; font-size:.82rem; }
+    .td { font-size:.71rem; color:var(--muted); margin-top:2px; }
+    .sw { position:relative; display:inline-block; width:44px; height:24px; flex-shrink:0; }
+    .sw input { opacity:0; width:0; height:0; }
+    .sw span { position:absolute; inset:0; background:#94a3b8; border-radius:24px; transition:.2s; cursor:pointer; }
+    .sw span:before { content:""; position:absolute; height:18px; width:18px; right:3px; bottom:3px; background:#fff; border-radius:50%; transition:.2s; }
+    .sw input:checked + span { background:var(--primary); }
+    .sw input:checked + span:before { transform:translateX(-20px); }
+
+    .bar-bg { width:100%; height:7px; background:var(--border); border-radius:99px; overflow:hidden; margin-top:6px; }
+    .bar-fill { height:100%; background:var(--primary); transition:width .3s; }
+    .th-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .th-item { border:2px solid var(--border); border-radius:12px; padding:8px 4px; text-align:center; font-size:.68rem; font-weight:800; background:var(--bg); color:var(--text); cursor:pointer; }
+    .th-item.sel { border-color:var(--primary); }
+    .th-dot { width:26px; height:26px; border-radius:50%; margin:0 auto 4px; border:1px solid rgba(0,0,0,.15); }
+    .tab-card { background:var(--bg); border:2px solid var(--border); border-radius:14px; padding:10px; cursor:pointer; }
+    .tab-card.act { border-color:var(--primary); }
+    .toast { position:fixed; top:12px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:8px 16px; border-radius:999px; font-weight:800; font-size:.76rem; z-index:999; opacity:0; transition:.2s; pointer-events:none; }
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- 0) APP STARTUP LOCK SCREEN (PIN + FINGERPRINT BIOMETRIC) -->
+  <section id="sec_app_lock" class="hidden">
+    <div class="card" style="text-align:center;padding:28px 18px;margin-top:36px">
+      <div style="font-size:3rem">🔐</div>
+      <h2 style="margin:8px 0;font-size:1.15rem">3araby Gecko Pro مقفول</h2>
+      <p style="font-size:.78rem;color:var(--muted);margin-bottom:14px">افتح المتصفح ببصمة الشاشة أو الرقم السري</p>
+      <button id="btnAppBioUnlock" class="btn grn" style="width:100%;margin-bottom:12px;padding:12px;font-size:.9rem" onclick="G('triggerBiometric','app')">👆 فتح بالبصمة (Fingerprint / Face)</button>
+      <input id="appLockPinInp" class="inp" type="password" inputmode="numeric" placeholder="أو أدخل الرقم السري..." style="text-align:center;letter-spacing:8px" />
+      <button class="btn" style="width:100%;margin-top:9px;padding:11px" onclick="doUnlockAppPin()">🔓 فتح بالرقم السري</button>
+    </div>
+  </section>
+
+  <!-- TOP NAVIGATION STRIP -->
+  <div id="topNavStrip" class="pill-nav">
+    <button id="pn_home" class="pnav act" onclick="__openSection('home')">🏠 الرئيسية</button>
+    <button id="pn_vpn" class="pnav" onclick="__openSection('vpn')">🌐 VPN مجاني</button>
+    <button id="pn_extensions" class="pnav" onclick="__openSection('extensions')">🧩 إضافات كروم/إيدج/فايرفوكس</button>
+    <button id="pn_snaptube" class="pnav" onclick="__openSection('snaptube')">🎬 تحميل 4K–180p</button>
+    <button id="pn_downloads" class="pnav" onclick="__openSection('downloads')">⬇️ مدير IDM</button>
+    <button id="pn_vault" class="pnav" onclick="__openSection('vault')">🔒 المجلد الآمن</button>
+    <button id="pn_tabs" class="pnav" onclick="__openSection('tabs')">🗂️ التبويبات</button>
+    <button id="pn_security" class="pnav" onclick="__openSection('security')">🔐 البصمة والقفل</button>
+    <button id="pn_menu" class="pnav" onclick="__openSection('menu')">☰ أدوات وثيمات</button>
+    <button id="pn_backWeb" class="pnav hidden" style="background:var(--green);color:#fff" onclick="G('closePanel')">↩️ العودة للصفحة</button>
+  </div>
+
+  <!-- 1) HOME SPEED DIAL -->
+  <section id="sec_home">
+    <div class="card hero">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div>
+          <div style="font-size:1.05rem;font-weight:900">🦊 3araby Gecko Pro v1.0</div>
+          <div style="font-size:.71rem;opacity:.92">محرك GeckoView 162 · إضافات كروم وإيدج وفايرفوكس · VPN مجاني · IDM · بصمة</div>
+        </div>
+        <button id="heroVpnPill" class="btn" style="background:#fff;color:#1d4ed8;padding:6px 10px" onclick="G('toggleVpnNow')">🌐 VPN</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input id="homeSearchInp" class="inp" style="background:rgba(255,255,255,.96);color:#0f172a" placeholder="🔍 ابحث أو الصق رابط موقع أو يوتيوب..." onkeydown="if(event.key==='Enter')goSearch()" />
+        <button class="btn" style="background:#facc15;color:#0f172a" onclick="goSearch()">انطلق</button>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><b id="kAds">0</b><span>إعلانات محجوبة</span></div>
+        <div class="kpi"><b id="kDpi">0</b><span>تخطي DPI</span></div>
+        <div class="kpi"><b id="kDoh">0</b><span>DNS مشفر DoH</span></div>
+      </div>
+    </div>
+
+    <!-- Startup Permissions Wizard Banner -->
+    <div id="permCard" class="card hidden" style="border:2px solid var(--amber)">
+      <div class="hd" style="margin-bottom:6px"><h2 style="color:var(--amber)">🔑 صلاحيات التشغيل الكامل (أول فتح)</h2></div>
+      <div style="font-size:.73rem;color:var(--muted);margin-bottom:8px">فعّلها مرة واحدة عشان صوت الخلفية، تحميلات IDM، والـ VPN المجاني ميتقطعوش من حماية بطارية النظام:</div>
+      <div class="grid2">
+        <button id="pBatBtn" class="btn" onclick="G('requestBatteryExemption')">🔋 تخطي قفل البطارية</button>
+        <button id="pNotifBtn" class="btn sec" onclick="G('requestNotifPerm')">🔔 إذن الإشعارات</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <h2>⭐ الوصول السريع (Speed Dial)</h2>
+        <button class="btn sec" style="padding:5px 9px;font-size:.72rem" onclick="addBm()">➕ إضافة</button>
+      </div>
+      <div id="dialGrid" class="grid4"></div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2>⚡ تحكم سريع بضغطة زر</h2></div>
+      <div class="grid2">
+        <button id="qVpnBtn" class="btn sec" onclick="G('toggleVpnNow')">🌐 VPN تخطي الحجب: متوقف</button>
+        <button id="qAdBtn" class="btn sec" onclick="toggleBool('adBlockEnabled')">🛡️ مانع الإعلانات: شغال</button>
+        <button id="qSaverBtn" class="btn sec" onclick="toggleBool('dataSaverEnabled')">💧 توفير البيانات: متوقف</button>
+        <button id="qBgBtn" class="btn sec" onclick="toggleBool('backgroundAudioEnabled')">🎧 صوت بالخلفية: شغال</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <h2>🕒 سجل التصفح</h2>
+        <button class="btn out" style="padding:4px 8px;font-size:.7rem" onclick="G('clearHistoryNow');renderHist()">🗑️ مسح</button>
+      </div>
+      <div id="histBox" style="font-size:.77rem;color:var(--muted)">لا يوجد سجل تصفح.</div>
+    </div>
+  </section>
+
+  <!-- 2) BUILT-IN FREE UNLIMITED ANTI-DPI + DoH UNBLOCK VPN -->
+  <section id="sec_vpn" class="hidden">
+    <div class="card" style="text-align:center">
+      <div style="font-size:2.5rem" id="vpnBigIcon">🌐</div>
+      <h2 id="vpnBigTitle" style="margin:6px 0">VPN تخطي حجب المواقع المجاني — متوقف</h2>
+      <p style="font-size:.76rem;color:var(--muted);margin-bottom:12px">مجاني بالكامل 100% بدون حدود سرعة أو سيرفرات بطيئة — يعمل بتشفير DoH + تقسيم حزم TLS Anti-DPI لفتح المواقع المحجوبة فورًا وبسرعتك الكاملة!</p>
+      <button id="vpnMainToggleBtn" class="btn" style="width:100%;padding:12px;font-size:.92rem" onclick="G('toggleVpnNow')">▶ تشغيل الـ VPN المجاني الآن</button>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:.9rem;font-weight:900;margin-bottom:8px">⚙️ إعدادات محرك تخطي الحجب</h2>
+      <div style="margin-bottom:8px">
+        <label style="font-size:.74rem;font-weight:800;color:var(--muted)">سيرفر DNS المشفّر (DoH):</label>
+        <select id="selVpnDns" onchange="saveAllPrefs()">
+          <option value="cloudflare">⚡ Cloudflare 1.1.1.1 (الأسرع والأقوى لتخطي الحجب)</option>
+          <option value="adguard">🛡️ AdGuard 94.140.14.14 (تخطي حجب + منع إعلانات)</option>
+          <option value="quad9">🔒 Quad9 9.9.9.9 (حماية وخصوصية)</option>
+          <option value="google">🌐 Google 8.8.8.8 (ثبات عالي)</option>
+        </select>
+      </div>
+      <div class="trow">
+        <div><div class="tt">⚡ تخطي حجب الـ DPI (TLS SNI Fragmentation)</div><div class="td">يقسّم حزمة الاتصال الأولى (مثل ByeDPI/Intra) لفتح المواقع المحجوبة بسرعتك الكاملة</div></div>
+        <label class="sw"><input id="swVpnDpi" type="checkbox" onchange="saveAllPrefs()" /><span></span></label>
+      </div>
+      <div class="trow">
+        <div><div class="tt">🛡️ حجب إعلانات الإنترنت من خلال الـ VPN</div></div>
+        <label class="sw"><input id="swVpnAds" type="checkbox" onchange="saveAllPrefs()" /><span></span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3) CHROME + EDGE + FIREFOX REAL WEBEXTENSIONS STORE -->
+  <section id="sec_extensions" class="hidden">
+    <div class="card">
+      <h2 style="font-size:.94rem;font-weight:900;margin-bottom:6px">🧩 تثبيت أي إضافة من Chrome أو Edge أو Firefox!</h2>
+      <p style="font-size:.73rem;color:var(--muted);margin-bottom:8px">الصق رابط أي إضافة من <b>متجر Chrome Web Store</b> أو <b>Microsoft Edge Add-ons</b> (سيحوّلها المحرك تلقائيًا من `.crx` لمحرك Gecko ويثبّتها فورًا!) أو رابط إضافة <b>Firefox `.xpi`</b>:</p>
+      <div class="row" style="margin-bottom:8px">
+        <input id="extUrlInp" class="inp" style="direction:ltr;text-align:left" placeholder="https://chromewebstore.google.com/detail/..." />
+        <button class="btn grn" onclick="installCustomUrlExt()">⬇️ تثبيت</button>
+      </div>
+      <div id="extInstallStatus" style="font-size:.76rem;color:var(--primary);font-weight:800;margin-bottom:8px"></div>
+      <div class="grid2">
+        <button class="btn sec" onclick="G('navigate','https://chromewebstore.google.com')">🌐 تصفح متجر Chrome</button>
+        <button class="btn sec" onclick="G('navigate','https://microsoftedge.microsoft.com/addons')">🟦 تصفح متجر Edge</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:.94rem;font-weight:900;margin-bottom:6px">⭐ متجر الإضافات العالمية بضغطة زر (تثبيت رسمي مباشر!)</h2>
+      <div id="storeCatalog"></div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <h2>📦 الإضافات المثبّتة حاليًا في محرك Gecko</h2>
+        <button class="btn sec" style="padding:4px 9px" onclick="renderInstalledExts()">🔄</button>
+      </div>
+      <div id="installedExtList" style="font-size:.78rem;color:var(--muted)">لم تثبّت إضافات خارجية بعد (مانع الإعلانات وصوت الخلفية وقنّاص الفيديو مدمجين تلقائيًا).</div>
+    </div>
+  </section>
+
+  <!-- 4) SNAPTUBE 4K-180p MEDIA DOWNLOADER -->
+  <section id="sec_snaptube" class="hidden">
+    <div class="card">
+      <h2 style="font-size:.94rem;font-weight:900;margin-bottom:8px">🎬 قنّاص التحميل (YouTube · Reels · 4K حتى 180p + صوت)</h2>
+      <div class="row" style="margin-bottom:8px">
+        <input id="snapUrlInp" class="inp" style="direction:ltr;text-align:left" placeholder="الصق رابط يوتيوب أو ريلز فيسبوك/تيك توك/إنستجرام..." />
+        <button class="btn" onclick="extractSnap()">🔍 فحص</button>
+      </div>
+      <div class="grid2" style="margin-bottom:8px">
+        <div>
+          <label style="font-size:.71rem;font-weight:800;color:var(--muted)">مجلد الحفظ:</label>
+          <select id="snapTargetSel">
+            <option value="downloads">📂 التحميلات (Downloads)</option>
+            <option value="vault">🔒 المجلد الآمن المخفي (لا يظهر بالاستوديو!)</option>
+            <option value="custom">📁 مجلد مخصص</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:.71rem;font-weight:800;color:var(--muted)">تقسيم IDM:</label>
+          <select id="snapThreadsSel">
+            <option value="4">4 أجزاء</option>
+            <option value="8" selected>8 أجزاء</option>
+            <option value="12">12 جزء</option>
+            <option value="16">16 جزء (أقصى سرعة)</option>
+          </select>
+        </div>
+      </div>
+      <div id="snapStatus" style="font-size:.77rem;color:var(--muted);margin-bottom:8px">افتح أي فيديو واضغط ⬇️ أو الصق الرابط لاختيار الجودة من 4K حتى 180p!</div>
+      <div id="snapList"></div>
+    </div>
+  </section>
+
+  <!-- 5) IDM MULTI-THREAD DOWNLOADS -->
+  <section id="sec_downloads" class="hidden">
+    <div class="card">
+      <div class="hd">
+        <h2>⬇️ مدير التحميل IDM (تقسيم وتجميع متوازي)</h2>
+        <button class="btn sec" style="padding:5px 9px" onclick="renderDls()">🔄</button>
+      </div>
+      <div id="dlList" style="font-size:.8rem;color:var(--muted)">لا توجد تحميلات حاليًا.</div>
+    </div>
+  </section>
+
+  <!-- 6) PRIVATE HIDDEN VAULT (PIN + FINGERPRINT + BUILT-IN MEDIA PLAYER) -->
+  <section id="sec_vault" class="hidden">
+    <div id="vaultGate" class="card hidden" style="text-align:center;padding:22px">
+      <div style="font-size:2.4rem">🔒</div>
+      <h2 style="margin:6px 0">المجلد الآمن المخفي مقفول</h2>
+      <p style="font-size:.76rem;color:var(--muted);margin-bottom:10px">مخفي 100% عن الاستوديو ولا يُحذف بمسح الأثر</p>
+      <button id="btnVaultBio" class="btn grn" style="width:100%;margin-bottom:10px;padding:11px" onclick="G('triggerBiometric','vault')">👆 فتح بالبصمة</button>
+      <input id="vaultPinInp" class="inp" type="password" inputmode="numeric" placeholder="أو الرقم السري..." style="text-align:center;letter-spacing:6px" />
+      <button class="btn" style="width:100%;margin-top:9px" onclick="doUnlockVault()">🔓 فتح بالرقم السري</button>
+    </div>
+
+    <div id="vaultBody">
+      <div class="card">
+        <div class="hd">
+          <h2>🔒 المجلد الآمن المخفي (لا يظهر بالاستوديو!)</h2>
+          <button class="btn sec" style="padding:5px 9px" onclick="renderVault()">🔄</button>
+        </div>
+        <div id="vpBox" class="hidden" style="background:#000;border-radius:12px;padding:6px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;color:#fff;padding:4px 6px;font-size:.78rem">
+            <b id="vpTitle">مشغّل المجلد الآمن</b>
+            <button class="btn red" style="padding:3px 9px" onclick="closeVp()">✕</button>
+          </div>
+          <div id="vpSlot" style="text-align:center"></div>
+        </div>
+        <div id="vaultList" style="font-size:.8rem;color:var(--muted)">المجلد الآمن فارغ حاليًا.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7) SECURITY: PIN + FINGERPRINT FOR APP & VAULT -->
+  <section id="sec_security" class="hidden">
+    <div class="card">
+      <h2 style="font-size:.94rem;font-weight:900;margin-bottom:6px">🔐 قفل المتصفح بالرقم السري وبصمة الشاشة</h2>
+      <div class="trow">
+        <div><div class="tt">🔒 تفعيل قفل المتصفح عند الفتح</div><div class="td">يطلب بصمة الشاشة أو الرقم السري قبل فتح المتصفح</div></div>
+        <label class="sw"><input id="swAppLock" type="checkbox" onchange="saveAllPrefs()" /><span></span></label>
+      </div>
+      <div class="trow">
+        <div><div class="tt">👆 دعم بصمة الإصبع / الوجه (Biometric)</div></div>
+        <label class="sw"><input id="swAppBio" type="checkbox" onchange="saveAllPrefs()" /><span></span></label>
+      </div>
+      <div class="grid2" style="margin:8px 0">
+        <input id="apNew" class="inp" type="password" inputmode="numeric" placeholder="رقم سري جديد (4+)" />
+        <input id="apOld" class="inp" type="password" inputmode="numeric" placeholder="الحالي (لو موجود)" />
+      </div>
+      <div class="grid2">
+        <button class="btn" onclick="saveAppPin()">🔐 حفظ قفل المتصفح</button>
+        <button class="btn red" onclick="clearAppPin()">🔓 إلغاء القفل</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:.94rem;font-weight:900;margin-bottom:6px">🛡️ قفل المجلد الآمن (PIN + بصمة الشاشة)</h2>
+      <div class="trow">
+        <div><div class="tt">👆 فتح المجلد الآمن بالبصمة</div></div>
+        <label class="sw"><input id="swVaultBio" type="checkbox" onchange="saveAllPrefs()" /><span></span></label>
+      </div>
+      <div class="grid2" style="margin:8px 0">
+        <input id="vpNew" class="inp" type="password" inputmode="numeric" placeholder="رقم سري جديد (4+)" />
+        <input id="vpOld" class="inp" type="password" inputmode="numeric" placeholder="الحالي (لو موجود)" />
+      </div>
+      <div class="grid2">
+        <button class="btn" onclick="saveVPin()">🔐 حفظ قفل المجلد</button>
+        <button class="btn red" onclick="clearVPin()">🔓 إلغاء القفل</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8) TABS SWITCHER -->
+  <section id="sec_tabs" class="hidden">
+    <div class="card">
+      <div class="hd">
+        <h2>🗂️ التبويبات المفتوحة</h2>
+        <div class="row">
+          <button class="btn" onclick="G('newTab',false,'')">➕ جديد</button>
+          <button class="btn sec" onclick="G('newTab',true,'')">🕵️ خفي</button>
+        </div>
+      </div>
+      <div id="tabsGrid" class="grid2"></div>
+    </div>
+  </section>
+
+  <!-- 9) BATCH GRABBER -->
+  <section id="sec_batch" class="hidden">
+    <div class="card">
+      <div class="hd"><h2>🖼️ ساحب الصور والملفات</h2><button class="btn sec" onclick="G('runBatchGrabber')">🔄 فحص</button></div>
+      <div id="batchList" style="font-size:.8rem;color:var(--muted)">افتح صفحة واضغط فحص.</div>
+    </div>
+  </section>
+
+  <!-- 10) WORLD-CLASS MENU, 8 THEMES, TOOLS & TRACE ERASER -->
+  <section id="sec_menu" class="hidden">
+    <div class="card">
+      <h2 style="font-size:.9rem;font-weight:900;margin-bottom:8px">🎨 ثيمات المتصفح (8 أشكال عالمية)</h2>
+      <div class="th-grid">
+        <div id="gt_blue_light" class="th-item" onclick="setTh('blue_light')"><div class="th-dot" style="background:linear-gradient(135deg,#2563eb,#fff)"></div>أزرق أبيض</div>
+        <div id="gt_royal_dark" class="th-item" onclick="setTh('royal_dark')"><div class="th-dot" style="background:linear-gradient(135deg,#0d182d,#3b82f6)"></div>ملكي داكن</div>
+        <div id="gt_amoled_black" class="th-item" onclick="setTh('amoled_black')"><div class="th-dot" style="background:linear-gradient(135deg,#000,#0ea5e9)"></div>AMOLED</div>
+        <div id="gt_emerald_light" class="th-item" onclick="setTh('emerald_light')"><div class="th-dot" style="background:linear-gradient(135deg,#059669,#ecfdf5)"></div>زمردي</div>
+        <div id="gt_violet_dark" class="th-item" onclick="setTh('violet_dark')"><div class="th-dot" style="background:linear-gradient(135deg,#5b21b6,#c4b5fd)"></div>بنفسجي</div>
+        <div id="gt_opera_crimson" class="th-item" onclick="setTh('opera_crimson')"><div class="th-dot" style="background:linear-gradient(135deg,#be123c,#16080f)"></div>أوبرا قرمزي</div>
+        <div id="gt_brave_orange" class="th-item" onclick="setTh('brave_orange')"><div class="th-dot" style="background:linear-gradient(135deg,#ea580c,#17100d)"></div>بريف برتقالي</div>
+        <div id="gt_paper_sepia" class="th-item" onclick="setTh('paper_sepia')"><div class="th-dot" style="background:linear-gradient(135deg,#b45309,#f5eedc)"></div>ورقي قراءة</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:.9rem;font-weight:900;margin-bottom:8px">🧰 أدوات احترافية</h2>
+      <div class="row" style="margin-bottom:8px">
+        <input id="findInp" class="inp" placeholder="🔎 بحث داخل الصفحة الحالية..." />
+        <button class="btn" onclick="G('findInPage',document.getElementById('findInp').value)">بحث</button>
+      </div>
+      <div class="grid2">
+        <button class="btn sec" onclick="G('enterPiPNow')">📺 صورة داخل صورة (PiP)</button>
+        <button class="btn sec" onclick="G('runReaderMode')">📖 وضع القراءة الصافي</button>
+        <button class="btn sec" onclick="G('speakPage')">🔊 قارئ الصفحة الصوتي</button>
+        <button class="btn sec" onclick="G('translatePage')">🌍 ترجمة الصفحة للعربي</button>
+        <button class="btn sec" onclick="G('runBatchGrabber')">🖼️ سحب صور وملفات الصفحة</button>
+        <button class="btn sec" onclick="toggleBool('desktopMode')">💻 تبديل وضع الكمبيوتر</button>
+        <button class="btn sec" onclick="toggleBool('darkWebEnabled')">🌙 الوضع الليلي للمواقع</button>
+        <button class="btn red" onclick="G('panicShred')">⚡ زر التمويه والمسح الفوري</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:.9rem;font-weight:900;margin-bottom:6px">🧹 مسح الأثر عند الخروج (يحفظ المجلد الآمن 🔒)</h2>
+      <select id="selEraseMode" onchange="saveAllPrefs()" style="margin-bottom:8px">
+        <option value="ask">اسألني كل مرة عند الخروج</option>
+        <option value="auto">مسح تلقائي فوري عند كل خروج</option>
+        <option value="off">إيقاف المسح التلقائي</option>
+      </select>
+      <div class="trow"><div class="tt">مسح السجل</div><label class="sw"><input id="swEHist" type="checkbox" onchange="saveAllPrefs()" /><span></span></label></div>
+      <div class="trow"><div class="tt">مسح الكوكيز وبيانات المواقع</div><label class="sw"><input id="swECook" type="checkbox" onchange="saveAllPrefs()" /><span></span></label></div>
+      <div class="trow"><div class="tt">مسح الكاش</div><label class="sw"><input id="swECache" type="checkbox" onchange="saveAllPrefs()" /><span></span></label></div>
+      <div class="trow"><div class="tt">إغلاق كل التبويبات</div><label class="sw"><input id="swETabs" type="checkbox" onchange="saveAllPrefs()" /><span></span></label></div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:.9rem;font-weight:900;margin-bottom:6px">⚙️ إعدادات المحرك</h2>
+      <div class="trow"><div class="tt">⬇️ شريط العنوان بالأسفل (Edge / Opera)</div><label class="sw"><input id="swBottomBar" type="checkbox" onchange="saveAllPrefs()" /><span></span></label></div>
+      <div class="trow"><div class="tt">🎧 استمرار الصوت والشاشة مقفولة</div><label class="sw"><input id="swBgAudio" type="checkbox" onchange="saveAllPrefs()" /><span></span></label></div>
+      <div class="trow"><div class="tt">🛡️ حماية التتبع الصارمة (Mozilla ETP Strict)</div><label class="sw"><input id="swEtp" type="checkbox" onchange="saveAllPrefs()" /><span></span></label></div>
+      <button class="btn sec" style="width:100%;margin-top:8px" onclick="G('requestBatteryExemption')">🔋 تخطي قفل حماية البطارية بالنظام</button>
+    </div>
+  </section>
+
+  <!-- 11) EXIT TRACE ERASER PROMPT -->
+  <section id="sec_exit_eraser" class="hidden">
+    <div class="card" style="border:2px solid var(--red)">
+      <h2 style="color:var(--red);margin-bottom:6px">🧹 مسح الأثر قبل الخروج</h2>
+      <p style="font-size:.76rem;color:var(--green);font-weight:800;margin-bottom:10px">🔒 المجلد الآمن المخفي والتحميلات محفوظة ولن تُحذف أبدًا!</p>
+      <div class="trow"><div class="tt">مسح السجل</div><label class="sw"><input id="exH" type="checkbox" checked /><span></span></label></div>
+      <div class="trow"><div class="tt">مسح الكوكيز</div><label class="sw"><input id="exC" type="checkbox" checked /><span></span></label></div>
+      <div class="trow"><div class="tt">مسح الكاش</div><label class="sw"><input id="exCa" type="checkbox" checked /><span></span></label></div>
+      <div class="trow"><div class="tt">إغلاق التبويبات</div><label class="sw"><input id="exT" type="checkbox" checked /><span></span></label></div>
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn red" onclick="G('runTraceEraserNow',exH.checked,exC.checked,exCa.checked,exT.checked,true)">🧹 مسح وخروج</button>
+        <button class="btn out" onclick="G('exitWithoutErase')">خروج بدون مسح</button>
+      </div>
+      <button class="btn sec" style="width:100%;margin-top:7px" onclick="__openSection('home')">إلغاء</button>
+    </div>
+  </section>
+
+  <script>
+    const hasG = typeof window.ArabyGeckoUI !== "undefined";
+    let ST = { prefs:{}, tabs:[], appUnlocked:true, vaultUnlocked:true };
+    let CUR_SEC = "home";
+    let SNAP_TITLE = "3araby_video", SNAP_ITEMS = [];
+
+    const OFFICIAL_STORE = [
+      { name:"🛡️ uBlock Origin", desc:"أقوى مانع إعلانات للإنترنت واليوتيوب في العالم (رسمي)", url:"https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi" },
+      { name:"⏭️ SponsorBlock for YouTube", desc:"تخطي المقاطع الإعلانية والممولة جوه فيديوهات اليوتيوب تلقائيًا", url:"https://addons.mozilla.org/firefox/downloads/latest/sponsorblock/latest.xpi" },
+      { name:"🎧 Video Background Play Fix", desc:"ضمان استمرار صوت يوتيوب والمنصات والشاشة مقفولة", url:"https://addons.mozilla.org/firefox/downloads/latest/video-background-play-fix/latest.xpi" },
+      { name:"🌙 Dark Reader", desc:"الوضع الليلي الاحترافي الحقيقي لكل مواقع الإنترنت", url:"https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi" },
+      { name:"🍪 I Still Don't Care About Cookies", desc:"إخفاء نوافذ موافقة الكوكيز المزعجة تلقائيًا", url:"https://addons.mozilla.org/firefox/downloads/latest/istilldontcareaboutcookies/latest.xpi" },
+      { name:"🕵️ Privacy Badger", desc:"منع أدوات التجسس والتتبع الإعلاني بذكاء", url:"https://addons.mozilla.org/firefox/downloads/latest/privacy-badger17/latest.xpi" },
+      { name:"🧩 Tampermonkey", desc:"تشغيل آلاف سكربتات المستخدمين (.user.js)", url:"https://addons.mozilla.org/firefox/downloads/latest/tampermonkey/latest.xpi" },
+      { name:"🌍 TWP — Translate Web Pages", desc:"ترجمة فورية لأي صفحة للعربي بدون مغادرتها", url:"https://addons.mozilla.org/firefox/downloads/latest/traduzir-paginas-web/latest.xpi" },
+      { name:"🔍 Search by Image", desc:"البحث العكسي بالصور بضغطة واحدة", url:"https://addons.mozilla.org/firefox/downloads/latest/search_by_image/latest.xpi" }
+    ];
+
+    function G(fn, ...args) { return (hasG && typeof window.ArabyGeckoUI[fn] === "function") ? window.ArabyGeckoUI[fn](...args) : null; }
+    function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.remove("show"), 2200); }
+    function fmtSz(b) { if (!b || b <= 0) return ""; if (b >= 1073741824) return (b/1073741824).toFixed(2)+" GB"; if (b >= 1048576) return (b/1048576).toFixed(1)+" MB"; return Math.round(b/1024)+" KB"; }
+
+    window.__applyTheme = (id) => {
+      document.body.className = "th-" + (id || "blue_light");
+      document.querySelectorAll(".th-item").forEach((el) => el.classList.toggle("sel", el.id === "gt_" + id));
+    };
+
+    function refreshState() {
+      const raw = G("getStateJson");
+      if (raw) { try { ST = JSON.parse(raw); } catch (_) {} }
+      const p = ST.prefs || {};
+      window.__applyTheme(p.themeId || "blue_light");
+      const locked = ST.appUnlocked === false;
+      document.getElementById("topNavStrip").classList.toggle("hidden", locked);
+      document.getElementById("pn_backWeb").classList.toggle("hidden", !ST.currentUrl);
+
+      document.getElementById("kAds").textContent = p.adsBlockedCount || 0;
+      document.getElementById("kDpi").textContent = p.dpiUnblockedCount || 0;
+      document.getElementById("kDoh").textContent = p.dohResolvedCount || 0;
+
+      const setB = (id, on, tOn, tOff) => { const el = document.getElementById(id); if (!el) return; el.className = on ? "btn grn" : "btn sec"; el.textContent = on ? tOn : tOff; };
+      setB("qVpnBtn", ST.vpnRunning, "🌐 VPN تخطي الحجب: شغال ✅", "🌐 VPN تخطي الحجب: متوقف");
+      setB("qAdBtn", p.adBlockEnabled, "🛡️ مانع الإعلانات: شغال ✅", "🛡️ مانع الإعلانات: متوقف");
+      setB("qSaverBtn", p.dataSaverEnabled, "💧 توفير البيانات: شغال ✅", "💧 توفير البيانات: متوقف");
+      setB("qBgBtn", p.backgroundAudioEnabled, "🎧 صوت بالخلفية: شغال ✅", "🎧 صوت بالخلفية: متوقف");
+
+      const hv = document.getElementById("heroVpnPill");
+      if (hv) hv.textContent = ST.vpnRunning ? "🛡️ VPN شغال" : "🌐 تشغيل VPN";
+      const vt = document.getElementById("vpnBigTitle");
+      const vb = document.getElementById("vpnMainToggleBtn");
+      if (vt && vb) {
+        vt.textContent = ST.vpnRunning ? "🛡️ VPN تخطي الحجب — شغال الآن!" : "🌐 VPN تخطي حجب المواقع المجاني — متوقف";
+        vb.className = ST.vpnRunning ? "btn red" : "btn grn";
+        vb.textContent = ST.vpnRunning ? "⏹ إيقاف الـ VPN" : "▶ تشغيل الـ VPN المجاني الآن";
+      }
+
+      const pc = document.getElementById("permCard");
+      if (pc) {
+        const nb = ST.isBatteryExempt === false, nn = ST.hasNotifPerm === false;
+        pc.classList.toggle("hidden", !(nb || nn));
+        setB("pBatBtn", !nb, "🔋 البطارية: مستثنى ✅", "🔋 تخطي قفل البطارية");
+        setB("pNotifBtn", !nn, "🔔 الإشعارات: جاهزة ✅", "🔔 إذن الإشعارات");
+      }
+
+      const sc = (id, v) => { const e = document.getElementById(id); if (e) e.checked = !!v; };
+      const sv = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+      sv("selVpnDns", p.vpnDnsProvider || "cloudflare");
+      sc("swVpnDpi", p.vpnAntiDpiSplit); sc("swVpnAds", p.vpnAdBlockDns);
+      sc("swAppLock", p.appLockEnabled); sc("swAppBio", p.appBiometricEnabled); sc("swVaultBio", p.vaultBiometricEnabled);
+      sv("selEraseMode", p.traceEraseMode || "ask");
+      sc("swEHist", p.eraseHistory); sc("swECook", p.eraseCookies); sc("swECache", p.eraseCache); sc("swETabs", p.eraseTabs);
+      sc("swBottomBar", p.bottomBarMode); sc("swBgAudio", p.backgroundAudioEnabled); sc("swEtp", p.strictTrackingProtection);
+    }
+
+    window.__openSection = (sec) => {
+      CUR_SEC = sec;
+      refreshState();
+      if (ST.appUnlocked === false) sec = "app_lock";
+      ["app_lock","home","vpn","extensions","snaptube","downloads","vault","security","tabs","batch","menu","exit_eraser"].forEach((s) => {
+        const el = document.getElementById("sec_" + s); if (el) el.classList.toggle("hidden", s !== sec);
+        const nav = document.getElementById("pn_" + s); if (nav) nav.classList.toggle("act", s === sec);
+      });
+      if (sec === "home") { renderDial(); renderHist(); }
+      else if (sec === "extensions") { renderStoreCatalog(); renderInstalledExts(); }
+      else if (sec === "downloads") renderDls();
+      else if (sec === "vault") renderVault();
+      else if (sec === "tabs") renderTabs();
+      else if (sec === "snaptube" && ST.currentUrl && !document.getElementById("snapUrlInp").value) document.getElementById("snapUrlInp").value = ST.currentUrl;
+    };
+
+    function goSearch() { const q = (document.getElementById("homeSearchInp").value || "").trim(); if (!q) return; document.getElementById("homeSearchInp").value = ""; G("navigate", q); }
+    function renderDial() {
+      let arr = []; try { arr = JSON.parse(G("getBookmarksJson") || "[]"); } catch (_) {}
+      document.getElementById("dialGrid").innerHTML = arr.map((b) => `<div class="dial-btn" onclick="G('navigate','${(b.url||'').replace(/'/g,"\\'")}')"><div class="dial-ic">${b.icon||"🌐"}</div><div class="dial-lb">${b.title||"موقع"}</div></div>`).join("");
+    }
+    function addBm() { const u = prompt("رابط الموقع:", ST.currentUrl || "https://"); if (!u) return; const t = prompt("الاسم:", ST.currentTitle || "موقع") || u; G("addBookmark", t, u); renderDial(); }
+    function renderHist() {
+      let arr = []; try { arr = JSON.parse(G("getHistoryJson") || "[]"); } catch (_) {}
+      document.getElementById("histBox").innerHTML = arr.length ? arr.slice(0,8).map((h) => `<div class="trow" style="cursor:pointer" onclick="G('navigate','${(h.url||'').replace(/'/g,"\\'")}')"><div style="min-width:0;overflow:hidden"><div class="tt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.title||h.url}</div><div class="td" style="direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.url}</div></div></div>`).join("") : "لا يوجد سجل تصفح.";
+    }
+    function toggleBool(k) { const n = !(ST.prefs && ST.prefs[k]); const o = {}; o[k] = n; G("updatePrefs", JSON.stringify(o)); refreshState(); toast(n ? "✅ تم التفعيل" : "⚪ تم الإيقاف"); }
+    function setTh(id) { G("updatePrefs", JSON.stringify({ themeId: id })); refreshState(); toast("🎨 تم تغيير الثيم!"); }
+    function saveAllPrefs() {
+      G("updatePrefs", JSON.stringify({
+        vpnDnsProvider: document.getElementById("selVpnDns").value,
+        vpnAntiDpiSplit: document.getElementById("swVpnDpi").checked,
+        vpnAdBlockDns: document.getElementById("swVpnAds").checked,
+        appLockEnabled: document.getElementById("swAppLock").checked,
+        appBiometricEnabled: document.getElementById("swAppBio").checked,
+        vaultBiometricEnabled: document.getElementById("swVaultBio").checked,
+        traceEraseMode: document.getElementById("selEraseMode").value,
+        eraseHistory: document.getElementById("swEHist").checked,
+        eraseCookies: document.getElementById("swECook").checked,
+        eraseCache: document.getElementById("swECache").checked,
+        eraseTabs: document.getElementById("swETabs").checked,
+        bottomBarMode: document.getElementById("swBottomBar").checked,
+        backgroundAudioEnabled: document.getElementById("swBgAudio").checked,
+        strictTrackingProtection: document.getElementById("swEtp").checked
+      }));
+      refreshState(); toast("💾 تم الحفظ");
+    }
+
+    /* Security */
+    function doUnlockAppPin() { if (G("unlockAppWithPin", document.getElementById("appLockPinInp").value || "")) { document.getElementById("appLockPinInp").value = ""; } else toast("❌ الرقم السري خطأ"); }
+    function saveAppPin() { if (G("setAppPin", document.getElementById("apNew").value, document.getElementById("apOld").value)) { document.getElementById("apNew").value=""; document.getElementById("apOld").value=""; refreshState(); toast("🔐 تم تفعيل قفل المتصفح (PIN + بصمة)!"); } else toast("❌ تأكد من الرقم السري (4+ أرقام)"); }
+    function clearAppPin() { if (G("clearAppLock", document.getElementById("apOld").value)) { document.getElementById("apOld").value=""; refreshState(); toast("🔓 تم إلغاء القفل"); } else toast("❌ اكتب الرقم الحالي أولاً"); }
+    function saveVPin() { if (G("setVaultPin", document.getElementById("vpNew").value, document.getElementById("vpOld").value)) { document.getElementById("vpNew").value=""; document.getElementById("vpOld").value=""; refreshState(); toast("🔒 تم قفل المجلد الآمن (PIN + بصمة)!"); } else toast("❌ تأكد من الرقم السري"); }
+    function clearVPin() { if (G("clearVaultPin", document.getElementById("vpOld").value)) { document.getElementById("vpOld").value=""; refreshState(); toast("🔓 تم إلغاء قفل المجلد"); } else toast("❌ اكتب الرقم الحالي"); }
+
+    /* Real Extensions Store */
+    function renderStoreCatalog() {
+      document.getElementById("storeCatalog").innerHTML = OFFICIAL_STORE.map((e) => `<div class="trow">
+        <div><div class="tt">${e.name}</div><div class="td">${e.desc}</div></div>
+        <button class="btn grn" style="padding:6px 10px" onclick="installExt('${e.url}')">⬇️ تثبيت</button>
+      </div>`).join("");
+    }
+    function installExt(u) { document.getElementById("extInstallStatus").textContent = "⏳ جاري التحميل والتثبيت..."; G("installExtensionFromUrl", u); }
+    function installCustomUrlExt() { const u = (document.getElementById("extUrlInp").value || "").trim(); if (!u) { toast("⚠️ الصق رابط الإضافة أولاً"); return; } installExt(u); }
+    window.__onExtInstallResult = (ok, msg) => { document.getElementById("extInstallStatus").textContent = msg; renderInstalledExts(); };
+    window.__onExtsUpdated = () => { if (CUR_SEC === "extensions") renderInstalledExts(); };
+    function renderInstalledExts() {
+      let arr = []; try { arr = JSON.parse(G("getInstalledExtensionsJson") || "[]"); } catch (_) {}
+      const box = document.getElementById("installedExtList");
+      box.innerHTML = arr.length ? arr.map((e) => `<div class="trow">
+        <div><div class="tt">🧩 ${e.name}</div><div class="td">${e.version || ""} · ${e.builtIn ? "Chrome/Edge محوّلة" : "Firefox رسمية"}</div></div>
+        <div class="row">
+          <button class="btn out" style="color:var(--red);padding:4px 7px" onclick="G('uninstallExtension','${e.id}')">🗑️</button>
+          <label class="sw"><input type="checkbox" ${e.enabled ? "checked" : ""} onchange="G('setExtensionEnabled','${e.id}',this.checked)" /><span></span></label>
+        </div>
+      </div>`).join("") : "لم تثبّت إضافات خارجية بعد — اضغط «⬇️ تثبيت» على أي إضافة أعلاه!";
+    }
+
+    /* Snaptube & IDM */
+    function extractSnap() { const u = (document.getElementById("snapUrlInp").value || "").trim(); if (!u) return; G("extractMediaUrl", u); }
+    window.__setSnaptubeLoading = (u) => { document.getElementById("snapUrlInp").value = u || ""; document.getElementById("snapStatus").textContent = "⏳ جاري فحص كل الجودات (4K حتى 180p)..."; document.getElementById("snapList").innerHTML = ""; };
+    window.__onSnaptubeExtracted = (res) => {
+      SNAP_TITLE = (res && res.title) || "3araby_video";
+      SNAP_ITEMS = (res && res.items) || [];
+      document.getElementById("snapStatus").textContent = SNAP_ITEMS.length ? `✅ تم اكتشاف ${SNAP_ITEMS.length} جودة لـ «${SNAP_TITLE}»:` : "⚠️ شغّل الفيديو لثانيتين ثم اضغط ⬇️ مجددًا!";
+      document.getElementById("snapList").innerHTML = SNAP_ITEMS.map((f, i) => `<div class="trow"><div><div class="tt">${f.label}</div><div class="td">${f.mime||"MP4"} ${fmtSz(f.size)}</div></div><button class="btn grn" onclick="dlSnap(${i})">⬇️ تحميل</button></div>`).join("");
+    };
+    window.__openDirectDownloadPrompt = (info) => { SNAP_TITLE = info.fileName || "file"; SNAP_ITEMS = [{ label:"📦 "+SNAP_TITLE, url:info.url, audioUrl:info.audioUrl||"", mime:info.mime||"", size:info.size||-1, directName:SNAP_TITLE }]; window.__onSnaptubeExtracted({ title:SNAP_TITLE, items:SNAP_ITEMS }); };
+    function dlSnap(i) {
+      const f = SNAP_ITEMS[i]; if (!f) return;
+      const target = document.getElementById("snapTargetSel").value;
+      const th = parseInt(document.getElementById("snapThreadsSel").value, 10) || 8;
+      const fn = f.directName || (SNAP_TITLE.slice(0,50) + (f.height ? "_"+f.height+"p" : "") + (f.isAudio ? ".m4a" : ".mp4"));
+      G("startIdmDownload", f.url, f.audioUrl || "", fn, f.mime || "", target, f.label || "", th);
+      __openSection("downloads");
+    }
+    function renderDls() {
+      let arr = []; try { arr = JSON.parse(G("getDownloadsJson") || "[]"); } catch (_) {}
+      const box = document.getElementById("dlList");
+      if (!arr.length) { box.innerHTML = "لا توجد تحميلات حاليًا."; return; }
+      const stL = { queued:"⏳ انتظار", running:"⬇️ جاري التحميل", paused:"⏸ موقوف مؤقتًا", muxing:"🎬 دمج صوت+صورة...", done:"✅ مكتمل", error:"❌ خطأ" };
+      box.innerHTML = arr.map((d) => `<div class="card" style="background:var(--bg);padding:10px;margin-bottom:8px">
+        <div style="font-weight:900;font-size:.81rem">${d.saveTarget==="vault"?"🔒 ":"📄 "}${d.fileName}</div>
+        <div class="td">${stL[d.state]||d.state} ${d.state==="running"?`· ⚡ ${d.speedKBps||0} KB/s · ${d.activeSegments||1} أجزاء`:""} · ${d.progress||0}%</div>
+        ${d.savedPath ? `<div class="td" style="color:var(--green);font-weight:800">${d.savedPath}</div>` : ""}
+        <div class="bar-bg"><div class="bar-fill" style="width:${d.progress||0}%"></div></div>
+        <div class="row" style="margin-top:7px">
+          ${d.state==="running" ? `<button class="btn sec" onclick="G('pauseDownload','${d.id}')">⏸ إيقاف</button>` : ""}
+          ${(d.state==="paused"||d.state==="error") ? `<button class="btn grn" onclick="G('resumeDownload','${d.id}')">▶ استئناف</button>` : ""}
+          ${d.state==="done" && d.vaultId ? `<button class="btn" onclick="__openSection('vault');playVp('${d.vaultId}','${d.mimeType||''}','${d.fileName||''}')">▶ تشغيل</button>` : ""}
+          <button class="btn out" style="color:var(--red)" onclick="G('removeDownload','${d.id}')">🗑️</button>
+        </div>
+      </div>`).join("");
+    }
+    window.__onDownloadsUpdated = () => { if (CUR_SEC === "downloads") renderDls(); };
+
+    /* Vault */
+    function renderVault() {
+      const ok = ST.vaultUnlocked !== false;
+      document.getElementById("vaultGate").classList.toggle("hidden", ok);
+      document.getElementById("vaultBody").classList.toggle("hidden", !ok);
+      if (!ok) { if (ST.prefs && ST.prefs.vaultBiometricEnabled) G("triggerBiometric", "vault"); return; }
+      let arr = []; try { arr = JSON.parse(G("getVaultItemsJson") || "[]"); } catch (_) {}
+      document.getElementById("vaultList").innerHTML = arr.length ? arr.map((it) => `<div class="trow">
+        <div style="min-width:0;overflow:hidden"><div class="tt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🔒 ${it.name}</div><div class="td">${fmtSz(it.size)} · مخفي عن الاستوديو</div></div>
+        <div class="row">
+          <button class="btn" style="padding:6px 9px" onclick="playVp('${it.id}','${(it.mime||'').replace(/'/g,'')}','${(it.name||'').replace(/'/g,'')}')">▶</button>
+          <button class="btn sec" style="padding:6px 8px" onclick="toast(G('exportVaultItem','${it.id}')?'📤 تم التصدير':'❌ خطأ')">📤</button>
+          <button class="btn red" style="padding:6px 8px" onclick="G('deleteVaultItem','${it.id}');renderVault()">🗑️</button>
+        </div>
+      </div>`).join("") : "المجلد الآمن فارغ حاليًا.";
+    }
+    function doUnlockVault() { if (G("unlockVaultWithPin", document.getElementById("vaultPinInp").value || "")) { document.getElementById("vaultPinInp").value=""; refreshState(); renderVault(); } else toast("❌ الرقم خطأ"); }
+    function playVp(id, mime, name) {
+      const u = G("getVaultMediaUrl", id);
+      document.getElementById("vpBox").classList.remove("hidden");
+      document.getElementById("vpTitle").textContent = name || "مشغّل";
+      const s = document.getElementById("vpSlot");
+      if ((mime||"").startsWith("image/")) s.innerHTML = `<img src="${u}" style="max-width:100%;max-height:360px;border-radius:8px"/>`;
+      else if ((mime||"").startsWith("audio/")) s.innerHTML = `<audio src="${u}" controls autoplay style="width:100%"></audio>`;
+      else s.innerHTML = `<video src="${u}" controls autoplay playsinline style="width:100%;max-height:320px;background:#000"></video>`;
+    }
+    function closeVp() { document.getElementById("vpSlot").innerHTML = ""; document.getElementById("vpBox").classList.add("hidden"); }
+
+    function renderTabs() {
+      document.getElementById("tabsGrid").innerHTML = (ST.tabs || []).map((t) => `<div class="tab-card ${t.active?"act":""}" onclick="G('selectTab',${t.index})">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:.7rem;font-weight:900;color:var(--primary)">${t.incognito?"🕵️ خفي":"🦊 تبويب #"+(t.index+1)}</span><button class="btn out" style="padding:2px 7px;font-size:.7rem" onclick="event.stopPropagation();G('closeTab',${t.index});setTimeout(()=>__openSection('tabs'),80)">✕</button></div>
+        <div style="font-weight:800;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.title||"صفحة البداية"}</div>
+      </div>`).join("");
+    }
+    window.__onBatchReady = (items) => {
+      document.getElementById("batchList").innerHTML = (items && items.length) ? items.map((it) => `<div class="trow"><div style="min-width:0;overflow:hidden"><div class="tt">${it.type==="image"?"🖼️":"📦"} ${it.name}</div><div class="td" style="direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.url}</div></div><button class="btn grn" onclick="G('startIdmDownload','${(it.url||'').replace(/'/g,"\\'")}','','${(it.name||'file').replace(/'/g,"\\'")}','','downloads','سحب',4);toast('⬇️ بدأ التحميل!')">⬇️</button></div>`).join("") : "لا توجد عناصر.";
+    };
+
+    __openSection("home");
+    setInterval(() => { if (CUR_SEC === "downloads") renderDls(); }, 1200);
+  </script>
+</body>
+</html>

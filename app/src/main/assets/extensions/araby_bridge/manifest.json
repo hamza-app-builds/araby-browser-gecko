@@ -1,0 +1,29 @@
+{
+  "manifest_version": 2,
+  "name": "3araby Gecko Pro Native Shield",
+  "version": "1.0.0",
+  "description": "Built-in YouTube/Web Ad Shield, Background Audio Playback, Dark Reader, Data Saver, Reader Mode & Snaptube Media Sniffer.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "araby-bridge@araby.gecko",
+      "strict_min_version": "109.0"
+    }
+  },
+  "permissions": [
+    "nativeMessaging",
+    "nativeMessagingFromContent",
+    "geckoViewAddons",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}
